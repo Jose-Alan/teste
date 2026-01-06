@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hamburgueria Família</title>
+  <style>
+:root{
+  --primary:#ff4d4d;
+  --secondary:#ffb703;
+  --dark:#0f0f0f;
+  --card:#1e1e1e;
+  --green:#2ecc71;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:'Poppins',Arial,Helvetica,sans-serif;
+  background:linear-gradient(180deg,#0f0f0f,#1a1a1a);
+  color:#fff;
+}
+header{
+  background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.8)),url('https://images.unsplash.com/photo-1550547660-d9450f859349') center/cover no-repeat;
+  padding:90px 20px;
+  text-align:center;
+}
+header h1{font-size:3.2em;color:var(--secondary)}
+.buttons a{
+  display:inline-block;
+  margin:10px;
+  padding:15px 28px;
+  background:linear-gradient(135deg,var(--primary),#ff7b7b);
+  color:#fff;
+  text-decoration:none;
+  border-radius:30px;
+  font-weight:600;
+}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:25px}
+.item{background:#1e1e1e;padding:25px;border-radius:18px}
+.price{color:var(--green);font-weight:bold}
+#modalPedido{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:9999;overflow:auto}
+#modalPedido .box{background:#111;max-width:1100px;margin:40px auto;border-radius:20px;padding:30px}
+button{padding:12px;border:none;border-radius:10px;background:var(--primary);color:#fff;font-weight:bold;cursor:pointer}
+#botaoCarrinho{position:fixed;top:20px;right:20px;background:linear-gradient(135deg,#ff4d4d,#ff7b7b);color:#fff;padding:14px 18px;border-radius:50px;font-weight:bold;cursor:pointer;z-index:10000;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+#botaoCarrinho span{background:#ffb703;color:#000;border-radius:50%;padding:4px 8px;margin-left:6px;font-size:.9em}
+.carrinho-item{display:flex;justify-content:space-between;margin:8px 0}
+.total{font-size:1.3em;color:var(--secondary);margin-top:15px}
+input{border-radius:8px;border:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Hamburgueria Família</h1>
+  <p id="status">🟢 Aberto agora</p>
+  <div class="buttons">
+    <a href="#" onclick="abrirPedido()">Pedir pelo site</a>
+    <a href="https://wa.me/5586995928189" target="_blank">WhatsApp</a>
+  </div>
+</header>
+
+<div id="botaoCarrinho" onclick="abrirCarrinho()">🛒 <span id="qtdCarrinho">0</span></div>
+
+<div id="modalPedido">
+  <div class="box">
+    <button onclick="fecharPedido()">Fechar</button>
+    <div id="conteudoPedido"></div>
+  </div>
+</div>
+
+<script>
+const taxaCidade = 4.0;
+const taxaForaCidade = 5.5;
+let carrinho = [];
+
+const produtos = [
+  {nome:'Hambúrguer Família',preco:18},
+  {nome:'Hambúrguer Queijo Cheddar e Salada com Ovo',preco:10},
+  {nome:'X-Burguer',preco:8},
+  {nome:'X-Maionese',preco:8},
+  {nome:'X-Salada',preco:8},
+  {nome:'X-Egg',preco:12},
+  {nome:'X-Bacon',preco:12},
+  {nome:'X-Bacon Salada',preco:15},
+  {nome:'X-Tudo',preco:18},
+  {nome:'Bauru',preco:15},
+  {nome:'Coca-Cola Lata',preco:5},
+  {nome:'Coca-Cola Zero Lata',preco:5},
+  {nome:'Guaraná Lata',preco:5},
+  {nome:'Fanta Uva Lata',preco:5},
+  {nome:'Fanta Laranja Lata',preco:5},
+  {nome:'Coca-Cola 1L',preco:10},
+  {nome:'Coca-Cola Zero 1L',preco:10},
+  {nome:'Guaraná 1L',preco:10},
+  {nome:'Fanta Uva 1L',preco:10},
+  {nome:'Fanta Laranja 1L',preco:10}
+];
+
+function abrirPedido(){
+  document.getElementById('modalPedido').style.display='block';
+  montarPedido();
+}
+
+function fecharPedido(){
+  document.getElementById('modalPedido').style.display='none';
+}
+
+function abrirCarrinho(){
+  document.getElementById('modalPedido').style.display='block';
+  montarCarrinho();
+}
+
+function montarPedido(){
+  let html='<h2>Cardápio</h2><div class="menu">';
+  produtos.forEach((p,idx)=>{
+    html+=`<div class="item"><h3>${p.nome}</h3><p class="price">R$ ${p.preco.toFixed(2)}</p><button onclick="adicionar(${idx})">Adicionar</button></div>`;
+  });
+  html+='</div>';
+  document.getElementById('conteudoPedido').innerHTML=html;
+}
+
+function montarCarrinho(){
+  let html='<h2>Seu carrinho</h2>';
+  if(carrinho.length===0){
+    html+='<p>Carrinho vazio</p>';
+  } else {
+    let subtotal=0;
+    carrinho.forEach(item=>{
+      subtotal+=item.preco;
+      html+=`<div class="carrinho-item"><span>${item.nome}</span><span>R$ ${item.preco.toFixed(2)}</span></div>`;
+    });
+    const taxa = taxaCidade;
+    html+=`<p>Taxa de entrega: R$ ${taxa.toFixed(2)}</p>`;
+    html+=`<p class="total">Total: R$ ${(subtotal+taxa).toFixed(2)}</p>`;
+
+    html+=`<h3>Endereço de entrega</h3>
+      <input id="rua" placeholder="Rua" style="width:100%;padding:10px;margin:5px 0">
+      <input id="numero" placeholder="Número" style="width:100%;padding:10px;margin:5px 0">
+      <input id="bairro" placeholder="Bairro" style="width:100%;padding:10px;margin:5px 0">
+      <input id="referencia" placeholder="Ponto de referência" style="width:100%;padding:10px;margin:5px 0">
+    `;
+
+    html+=`<button onclick="finalizarWhatsApp()">Finalizar no WhatsApp</button>`;
+  }
+  document.getElementById('conteudoPedido').innerHTML=html;
+}
+
+function adicionar(index){
+  const produto = produtos[index];
+  const qtd = parseInt(prompt('Quantidade:', '1'));
+  if (isNaN(qtd) || qtd <= 0) return;
+
+  for (let i = 0; i < qtd; i++) {
+    carrinho.push({ nome: produto.nome, preco: produto.preco });
+  }
+
+  document.getElementById('qtdCarrinho').innerText = carrinho.length;
+  alert(produto.nome + ' adicionado ao carrinho 🛒');
+}
+
+// testes básicos
+console.assert(typeof adicionar === 'function', 'Função adicionar deve existir');
+console.assert(Array.isArray(produtos), 'Produtos deve ser um array');
+
+function finalizarWhatsApp(){
+  const rua = document.getElementById('rua')?.value || '';
+  const numero = document.getElementById('numero')?.value || '';
+  const bairro = document.getElementById('bairro')?.value || '';
+  const referencia = document.getElementById('referencia')?.value || '';
+
+  let msg='🍔 *Pedido - Hamburgueria Família* %0A%0A';
+
+  carrinho.forEach(i=>{
+    msg+=`- ${i.nome} | R$ ${i.preco.toFixed(2)}%0A`;
+  });
+
+  const subtotal = carrinho.reduce((s,i)=>s+i.preco,0);
+  msg+=`%0ASubtotal: R$ ${subtotal.toFixed(2)}%0A`;
+  msg+=`Taxa de entrega: R$ ${taxaCidade.toFixed(2)}%0A`;
+  msg+=`Total: R$ ${(subtotal+taxaCidade).toFixed(2)}%0A%0A`;
+
+  msg+=`📍 *Endereço de entrega* %0A`;
+  msg+=`Rua: ${rua} %0A`;
+  msg+=`Número: ${numero} %0A`;
+  msg+=`Bairro: ${bairro} %0A`;
+  if(referencia) msg+=`Referência: ${referencia} %0A`;
+
+  window.open('https://wa.me/5586995928189?text='+msg,'_blank');
+}
+</script>
+</body>
+</html>
